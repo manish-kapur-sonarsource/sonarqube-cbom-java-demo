@@ -12,8 +12,11 @@ import java.util.Map;
 import javax.crypto.Cipher;
 import javax.crypto.KeyAgreement;
 import javax.crypto.Mac;
+import javax.crypto.SecretKeyFactory;
 import javax.crypto.spec.DHParameterSpec;
 import javax.crypto.spec.IvParameterSpec;
+import javax.crypto.spec.PBEKeySpec;
+import javax.crypto.spec.PBEParameterSpec;
 import javax.crypto.spec.SecretKeySpec;
 import javax.net.ssl.SSLContext;
 import org.springframework.stereotype.Service;
@@ -80,6 +83,22 @@ public class LegacyCryptoInventoryService {
 
     MessageDigest sha256 = MessageDigest.getInstance("SHA-256");
     out.put("sha256", bytesToHex(sha256.digest(message.getBytes(StandardCharsets.UTF_8))));
+
+    // CBOM posture rescan: weak password-based encryption (PBE + PBKDF2-SHA1)
+    SecretKeyFactory pbkdf2 = SecretKeyFactory.getInstance("PBKDF2WithHmacSHA1");
+    pbkdf2.generateSecret(new PBEKeySpec(message.toCharArray(), "demo-salt-8b".getBytes(StandardCharsets.UTF_8), 128, 128));
+    out.put("pbkdf2", "PBKDF2WithHmacSHA1/128-iters");
+
+    Cipher pbeCipher = Cipher.getInstance("PBEWithMD5AndDES");
+    PBEParameterSpec pbeParams = new PBEParameterSpec("saltdemo".getBytes(StandardCharsets.UTF_8), 64);
+    pbeCipher.init(
+        Cipher.ENCRYPT_MODE,
+        pbkdf2.generateSecret(new PBEKeySpec("demo-pass".toCharArray())),
+        pbeParams);
+    out.put(
+        "pbeMd5Des",
+        Base64.getEncoder().encodeToString(
+            pbeCipher.doFinal(message.getBytes(StandardCharsets.UTF_8))));
 
     return out;
   }
