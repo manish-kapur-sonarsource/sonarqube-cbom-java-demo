@@ -1,6 +1,7 @@
 package com.sonarsource.demo.web;
 
 import com.sonarsource.demo.config.DemoSecrets;
+import com.sonarsource.demo.service.LegacyCryptoInventoryService;
 import com.sonarsource.demo.service.WeakCryptoService;
 import java.util.Map;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -14,9 +15,11 @@ import org.springframework.web.bind.annotation.RestController;
 public class CryptoController {
 
   private final WeakCryptoService crypto;
+  private final LegacyCryptoInventoryService legacyCrypto;
 
-  public CryptoController(WeakCryptoService crypto) {
+  public CryptoController(WeakCryptoService crypto, LegacyCryptoInventoryService legacyCrypto) {
     this.crypto = crypto;
+    this.legacyCrypto = legacyCrypto;
   }
 
   @GetMapping("/config-leak")
@@ -68,6 +71,16 @@ public class CryptoController {
         "DESede/ECB",
         "ciphertext",
         crypto.tripleDesEcbEncryptBase64(text, key));
+  }
+
+  @PostMapping("/cbom-inventory-probe")
+  public Map<String, String> cbomInventoryProbe(@RequestBody Map<String, String> body)
+      throws Exception {
+    String message = body.getOrDefault("message", "cbom-ci-refresh-demo");
+    if (message.isBlank()) {
+      throw new IllegalArgumentException("message required");
+    }
+    return legacyCrypto.inventoryProbe(message);
   }
 
   @PostMapping("/encrypt-aes-cbc-static-iv")
