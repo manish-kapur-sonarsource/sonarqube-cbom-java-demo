@@ -48,8 +48,8 @@ curl -H 'X-Demo-User: user-100' http://127.0.0.1:8080/api/vault/202
 | XSS | `VulnerableController.preview` | XSS / taint |
 | Path traversal | `VulnerableController.readFile` | Path traversal |
 | Command injection | `VulnerableController.ping` | Command injection |
-| MD5 / DES-ECB | `WeakCryptoService` | Weak crypto / **CBOM** |
-| Hardcoded secrets | `DemoSecrets.java` | Secret detection |
+| MD5 / SHA-1 / DES / 3DES / AES static IV | `WeakCryptoService`, `/api/crypto/*` | Weak crypto / **CBOM** |
+| Hardcoded secrets | `DemoSecrets.java`, `demo-leaked.properties` | Secret detection |
 | commons-text CVE | `pom.xml` + `TemplateService` | SCA + **reachability** |
 | Vault IDOR | `VaultController.getById` | Hunter — broken access control |
 
