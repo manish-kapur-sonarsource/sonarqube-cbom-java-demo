@@ -1,4 +1,4 @@
-# SonarQube CBOM Java Demo — Crypto Vault
+# SonarQube CBOM Java demo — Crypto Vault
 
 Spring Boot + Maven demo paired with [sonarqube-security-demo](https://github.com/manish-kapur-sonarsource/sonarqube-security-demo) (Node.js). This project targets **Java**, where SonarQube supports **SBOM (SCA)**, **SCA reachability**, **SAST taint**, **weak-crypto / CBOM-oriented analysis**, and **Hunter Agent** (logic flaws).
 
