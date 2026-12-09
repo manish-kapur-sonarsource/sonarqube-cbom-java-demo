@@ -2,7 +2,7 @@
 
 Spring Boot + Maven demo paired with [sonarqube-security-demo](https://github.com/manish-kapur-sonarsource/sonarqube-security-demo) (Node.js). This project targets **Java**, where SonarQube supports **SBOM (SCA)**, **SCA reachability**, **SAST taint**, **weak-crypto / CBOM-oriented analysis**, and **Hunter Agent** (logic flaws).
 
-Search the codebase for `DEMO:` markers. Do not deploy to production. Private repo
+Search the codebase for `DEMO:` markers. Do not deploy to production. 
 
 ## Quick start
 
