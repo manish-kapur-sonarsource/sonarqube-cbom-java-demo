@@ -62,6 +62,15 @@ public class WeakCryptoService {
         cipher.doFinal(plaintext.getBytes(StandardCharsets.UTF_8)));
   }
 
+  // DEMO: Sonar / CBOM — RC4 is a broken stream cipher
+  public String rc4EncryptBase64(String plaintext, String key) throws Exception {
+    SecretKeySpec secretKey = new SecretKeySpec(key.getBytes(StandardCharsets.UTF_8), "RC4");
+    Cipher cipher = Cipher.getInstance("RC4");
+    cipher.init(Cipher.ENCRYPT_MODE, secretKey);
+    return Base64.getEncoder().encodeToString(
+        cipher.doFinal(plaintext.getBytes(StandardCharsets.UTF_8)));
+  }
+
   // DEMO: Sonar — AES-CBC with hard-coded static IV (not random per message)
   public String aesCbcStaticIvEncryptBase64(String plaintext, String key) throws Exception {
     byte[] keyBytes = new byte[16];

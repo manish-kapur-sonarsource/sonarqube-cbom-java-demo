@@ -83,6 +83,16 @@ public class CryptoController {
     return legacyCrypto.inventoryProbe(message);
   }
 
+  @PostMapping("/encrypt-rc4")
+  public Map<String, String> encryptRc4(@RequestBody Map<String, String> body) throws Exception {
+    String text = body.getOrDefault("text", "");
+    String key = body.getOrDefault("key", "demo-rc4-key");
+    if (text.isBlank()) {
+      throw new IllegalArgumentException("text required");
+    }
+    return Map.of("mode", "RC4", "ciphertext", crypto.rc4EncryptBase64(text, key));
+  }
+
   @PostMapping("/encrypt-aes-cbc-static-iv")
   public Map<String, String> encryptAesStaticIv(@RequestBody Map<String, String> body)
       throws Exception {

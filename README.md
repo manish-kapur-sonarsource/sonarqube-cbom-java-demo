@@ -22,7 +22,7 @@ curl -H 'X-Demo-User: user-100' http://127.0.0.1:8080/api/vault/202
 |------------|-----------|----------------|
 | **SBOM / SCA** | `pom.xml` + Maven lock graph (generated at analysis); `commons-text:1.9` on `/api/vuln/template` | [SCA](https://docs.sonarsource.com/sonarqube-cloud/advanced-security/analyzing-projects-for-dependencies-sca) |
 | **Reachable CVEs** | **Java: supported** — `TemplateService` calls `commons-text` at runtime | Same SCA doc (reachability ✓ for Java) |
-| **CBOM** | `MessageDigest.getInstance("MD5")`, `Cipher.getInstance("DES/ECB/PKCS5Padding")` in `WeakCryptoService` | [What is a CBOM?](https://www.sonarsource.com/resources/library/what-is-a-cbom/) — Java is in planned/EA coverage |
+| **CBOM** | `MessageDigest.getInstance("MD5")`, `Cipher.getInstance("DES/ECB/PKCS5Padding")`, `Cipher.getInstance("RC4")` in `WeakCryptoService` | [What is a CBOM?](https://www.sonarsource.com/resources/library/what-is-a-cbom/) — Java is in planned/EA coverage |
 | **Taint** | SQLi, XSS, path traversal, OS command | [Taint analysis](https://www.sonarsource.com/solutions/taint-analysis/) |
 | **Secrets** | `config/DemoSecrets.java` | [Secrets](https://docs.sonarsource.com/sonarqube-cloud/analyzing-source-code/languages/secrets) |
 | **Hunter Agent** | `VaultController.getById` — list scoped by user, detail by id without owner check (IDOR) | [Hunter Agent](https://docs.sonarsource.com/agent-centric-development-cycle/in-your-long-living-branches-the-code-maintenance-loop/hunter-agent) |
@@ -48,7 +48,7 @@ curl -H 'X-Demo-User: user-100' http://127.0.0.1:8080/api/vault/202
 | XSS | `VulnerableController.preview` | XSS / taint |
 | Path traversal | `VulnerableController.readFile` | Path traversal |
 | Command injection | `VulnerableController.ping` | Command injection |
-| MD5 / SHA-1 / DES / 3DES / AES static IV | `WeakCryptoService`, `/api/crypto/*` | Weak crypto / **CBOM** |
+| MD5 / SHA-1 / DES / 3DES / RC4 / AES static IV | `WeakCryptoService`, `/api/crypto/*` | Weak crypto / **CBOM** |
 | TLSv1, RSA-1024, SHA1withRSA, HmacSHA1, DH, Blowfish | `LegacyCryptoInventoryService`, `POST /api/crypto/cbom-inventory-probe` | **CBOM** inventory delta on CI |
 | Hardcoded secrets | `DemoSecrets.java`, `demo-leaked.properties` | Secret detection |
 | commons-text CVE | `pom.xml` + `TemplateService` | SCA + **reachability** |
