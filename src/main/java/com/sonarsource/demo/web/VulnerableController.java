@@ -1,10 +1,12 @@
 package com.sonarsource.demo.web;
 
 import com.sonarsource.demo.repo.InsecureSecretRepository;
+import com.sonarsource.demo.service.ArchiveInventoryService;
 import com.sonarsource.demo.service.TemplateService;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Base64;
 import java.util.List;
 import java.util.Map;
 import org.springframework.beans.factory.annotation.Value;
@@ -22,15 +24,18 @@ public class VulnerableController {
 
   private final InsecureSecretRepository secrets;
   private final TemplateService templates;
+  private final ArchiveInventoryService archives;
   private final Path fileBase;
 
   public VulnerableController(
       InsecureSecretRepository secrets,
       TemplateService templates,
+      ArchiveInventoryService archives,
       @Value("${demo.files-dir:}") String filesDir)
       throws IOException {
     this.secrets = secrets;
     this.templates = templates;
+    this.archives = archives;
     this.fileBase =
         filesDir.isBlank()
             ? Path.of(System.getProperty("user.dir"), "data", "files").toAbsolutePath()
@@ -48,6 +53,16 @@ public class VulnerableController {
     String pattern = body.getOrDefault("pattern", "Hello ${user}");
     String value = body.getOrDefault("value", "world");
     return Map.of("result", templates.renderUserTemplate(pattern, value));
+  }
+
+  @PostMapping("/dump-archive")
+  public Map<String, Object> dumpArchive(@RequestBody Map<String, String> body) throws Exception {
+    String dumpBase64 = body.getOrDefault("dumpBase64", "");
+    if (dumpBase64.isBlank()) {
+      throw new IllegalArgumentException("dumpBase64 required");
+    }
+    int entries = archives.countDumpEntries(Base64.getDecoder().decode(dumpBase64));
+    return Map.of("entries", entries);
   }
 
   @GetMapping(value = "/preview", produces = MediaType.TEXT_HTML_VALUE)

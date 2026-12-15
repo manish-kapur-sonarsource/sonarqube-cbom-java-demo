@@ -20,6 +20,8 @@
   <properties>
     <java.version>17</java.version>
     <commons-text.version>1.9</commons-text.version>
+    <commons-compress.version>1.21</commons-compress.version>
+    <commons-fileupload.version>1.4</commons-fileupload.version>
     <!-- DEMO: Sonar SCA — override Boot-managed versions to patched releases on the supported lines
          (CVE-2024-38809, CVE-2024-38816, CVE-2024-38820, CVE-2024-34750) -->
     <tomcat.version>10.1.34</tomcat.version>
@@ -45,6 +47,24 @@
       <groupId>org.apache.commons</groupId>
       <artifactId>commons-text</artifactId>
       <version>${commons-text.version}</version>
+    </dependency>
+    <!-- DEMO: Sonar SCA — CVE-2024-25710; DumpArchiveInputStream is called from ArchiveInventoryService -->
+    <dependency>
+      <groupId>org.apache.commons</groupId>
+      <artifactId>commons-compress</artifactId>
+      <version>${commons-compress.version}</version>
+    </dependency>
+    <!-- DEMO: Sonar SCA — CVE-2023-24998 and CVE-2025-48976; declared only, no code path -->
+    <dependency>
+      <groupId>commons-fileupload</groupId>
+      <artifactId>commons-fileupload</artifactId>
+      <version>${commons-fileupload.version}</version>
+      <exclusions>
+        <exclusion>
+          <groupId>commons-io</groupId>
+          <artifactId>commons-io</artifactId>
+        </exclusion>
+      </exclusions>
     </dependency>
   </dependencies>
 

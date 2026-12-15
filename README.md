@@ -20,8 +20,8 @@ curl -H 'X-Demo-User: user-100' http://127.0.0.1:8080/api/vault/202
 
 | Capability | This repo | SonarQube docs |
 |------------|-----------|----------------|
-| **SBOM / SCA** | `pom.xml` + Maven lock graph (generated at analysis); `commons-text:1.9` on `/api/vuln/template` | [SCA](https://docs.sonarsource.com/sonarqube-cloud/advanced-security/analyzing-projects-for-dependencies-sca) |
-| **Reachable CVEs** | **Java: supported** — `TemplateService` calls `commons-text` at runtime | Same SCA doc (reachability ✓ for Java) |
+| **SBOM / SCA** | `pom.xml` + Maven lock graph (generated at analysis); `commons-text:1.9` on `/api/vuln/template`; `commons-compress:1.21` on `/api/vuln/dump-archive`; `commons-fileupload:1.4` declared only | [SCA](https://docs.sonarsource.com/sonarqube-cloud/advanced-security/analyzing-projects-for-dependencies-sca) |
+| **Reachable CVEs** | **Java: supported** — `TemplateService` calls `commons-text`; `ArchiveInventoryService` calls `DumpArchiveInputStream` | Same SCA doc (reachability ✓ for Java) |
 | **CBOM** | `MessageDigest.getInstance("MD5")`, `Cipher.getInstance("DES/ECB/PKCS5Padding")` in `WeakCryptoService` | [What is a CBOM?](https://www.sonarsource.com/resources/library/what-is-a-cbom/) — Java is in planned/EA coverage |
 | **Taint** | SQLi, XSS, path traversal, OS command | [Taint analysis](https://www.sonarsource.com/solutions/taint-analysis/) |
 | **Secrets** | `config/DemoSecrets.java` | [Secrets](https://docs.sonarsource.com/sonarqube-cloud/analyzing-source-code/languages/secrets) |
@@ -52,11 +52,15 @@ curl -H 'X-Demo-User: user-100' http://127.0.0.1:8080/api/vault/202
 | TLSv1, RSA-1024, SHA1withRSA, HmacSHA1, DH, Blowfish | `LegacyCryptoInventoryService`, `POST /api/crypto/cbom-inventory-probe` | **CBOM** inventory delta on CI |
 | Hardcoded secrets | `DemoSecrets.java`, `demo-leaked.properties` | Secret detection |
 | commons-text CVE | `pom.xml` + `TemplateService` | SCA + **reachability** |
+| commons-compress CVE-2024-25710 | `pom.xml` + `ArchiveInventoryService` | SCA + **reachability** |
+| commons-fileupload CVE-2023-24998, CVE-2025-48976 | `pom.xml` only | SCA, not reachable |
 | Vault IDOR | `VaultController.getById` | Hunter — broken access control |
 
 ## Maven dependency pin (SCA)
 
 - `org.apache.commons:commons-text:1.9` — known CVEs; reachable via `POST /api/vuln/template` and `TemplateService.renderUserTemplate`.
+- `org.apache.commons:commons-compress:1.21` — CVE-2024-25710 (DUMP reader) and CVE-2024-26308 (Pack200). Reachable via `POST /api/vuln/dump-archive` and `ArchiveInventoryService`, which calls `DumpArchiveInputStream`. Pack200 is not called.
+- `commons-fileupload:commons-fileupload:1.4` — CVE-2023-24998 and CVE-2025-48976. On the classpath only; no application code references FileUpload.
 
 ## Ethics
 
